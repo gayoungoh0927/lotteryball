@@ -22,10 +22,15 @@
     /* 캔버스는 기본적으로 표시 (첫 화면) */
     canvas {
       position: fixed;
-      inset: 0;
+      top: 80px; /* 상단 헤더 아래에 위치 */
+      left: 0;
+      right: 0;
+      bottom: 100px; /* 하단 컨트롤 패널 위에 위치 */
       width: 100%;
-      height: 100%;
+      height: calc(100vh - 180px); /* 상단 80px + 하단 100px = 180px 제외 */
       display: block;
+      cursor: pointer;
+      z-index: 1; /* UI 요소들보다 아래에 위치 */
     }
 
     /* 상단 헤더 */
@@ -49,10 +54,12 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: linear-gradient(45deg, rgba(255,215,0,0.9), rgba(255,165,0,0.8));
+      background: rgba(255,255,255,0.1);
       padding: 10px 16px;
       border-radius: 25px;
-      box-shadow: 0 4px 12px rgba(255,215,0,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
 
     .ball-icon {
@@ -62,21 +69,45 @@
     .ball-count {
       font-size: 20px;
       font-weight: 800;
-      color: #1a1a2e;
-      text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+      color: #00E676;
+      text-shadow: 0 1px 3px rgba(0, 230, 118, 0.4);
     }
 
     .ball-label {
       font-size: 14px;
       font-weight: 600;
-      color: #1a1a2e;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .prize-money {
+      text-align: center;
+      color: white;
+    }
+
+    .prize-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 2px;
+    }
+
+    .prize-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFD700 !important;
+      background: transparent !important;
+      background-image: none !important;
+      background-color: transparent !important;
+      -webkit-background-clip: unset !important;
+      -webkit-text-fill-color: #FFD700 !important;
+      background-clip: unset !important;
+      text-shadow: 0 1px 3px rgba(255, 215, 0, 0.4);
     }
 
     .user-info {
       color: white;
       font-weight: 600;
       font-size: 16px;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
     }
 
 
@@ -247,13 +278,22 @@
     .btn {
       border: none;
       color: white;
-      padding: 15px 35px;
-      font-size: 16px;
-      font-weight: bold;
-      border-radius: 50px;
+      padding: 15px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 20px;
       cursor: pointer;
       transition: all 0.3s ease;
-      margin: 0 10px;
+      margin: 0 5px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 80px;
     }
 
     .btn-primary {
@@ -279,31 +319,54 @@
     }
 
     .btn-attendance {
-      background: linear-gradient(45deg, #4ecdc4, #44a08d);
-      box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
-      flex-direction: column;
-      align-items: center;
-      padding: 12px 20px;
-      min-width: 80px;
+      background: #28a745;
+      color: white;
+      box-shadow: 0 2px 12px rgba(40, 167, 69, 0.3);
     }
 
     .btn-attendance:hover {
+      background: #218838;
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(78, 205, 196, 0.6);
+      box-shadow: 0 4px 16px rgba(40, 167, 69, 0.4);
     }
 
     .btn-ad {
-      background: linear-gradient(45deg, #9b59b6, #8e44ad);
-      box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
-      flex-direction: column;
-      align-items: center;
-      padding: 12px 20px;
-      min-width: 80px;
+      background: #dc3545;
+      color: white;
+      padding: 16px 24px;
+      min-width: 100px;
+      transform: scale(1.1);
+      box-shadow: 0 4px 16px rgba(220, 53, 69, 0.4);
     }
 
     .btn-ad:hover {
+      background: #c82333;
+      transform: translateY(-2px) scale(1.15);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.5);
+    }
+
+    .btn-ad .btn-icon {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .btn-ad .btn-text {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .btn-lottery {
+      background: #6f42c1;
+      color: white;
+      padding: 12px 20px;
+      min-width: 80px;
+      box-shadow: 0 2px 12px rgba(111, 66, 193, 0.3);
+    }
+
+    .btn-lottery:hover {
+      background: #5a32a3;
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(155, 89, 182, 0.6);
+      box-shadow: 0 4px 16px rgba(111, 66, 193, 0.4);
     }
 
     .btn-icon {
@@ -316,6 +379,7 @@
       line-height: 1.2;
       text-align: center;
     }
+
 
     .btn-text small {
       font-size: 10px;
@@ -453,99 +517,6 @@
       50% { transform: scale(1.1); opacity: 0.8; }
     }
 
-    /* 순위 표시 패널 */
-    .ranking-panel {
-      position: fixed;
-      top: 80px;
-      right: 20px;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(10px);
-      border-radius: 12px;
-      padding: 15px;
-      min-width: 200px;
-      max-width: 250px;
-      max-height: 400px;
-      overflow-y: auto;
-      z-index: 1003;
-      display: none;
-      border: 2px solid rgba(255, 215, 0, 0.3);
-    }
-
-    .ranking-panel.show {
-      display: block;
-      animation: slideInRight 0.3s ease-out;
-    }
-
-    .ranking-header {
-      font-size: 16px;
-      font-weight: bold;
-      color: #FFD700;
-      text-align: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
-    }
-
-    .ranking-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .ranking-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 12px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      font-size: 14px;
-      color: white;
-      animation: fadeInUp 0.5s ease-out;
-    }
-
-    .ranking-item.winner {
-      background: linear-gradient(45deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
-      border: 1px solid #FFD700;
-      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
-    }
-
-    .ranking-position {
-      font-weight: bold;
-      min-width: 25px;
-    }
-
-    .ranking-position.first { color: #FFD700; }
-    .ranking-position.second { color: #C0C0C0; }
-    .ranking-position.third { color: #CD7F32; }
-
-    .ranking-name {
-      flex: 1;
-      margin-left: 10px;
-      font-weight: 500;
-    }
-
-    @keyframes slideInRight {
-      from {
-        transform: translateX(100%);
-        opacity: 0;
-      }
-      to {
-        transform: translateX(0);
-        opacity: 1;
-      }
-    }
-
-    @keyframes fadeInUp {
-      from {
-        transform: translateY(20px);
-        opacity: 0;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
 
     /* 새 구슬 떨어지는 애니메이션 */
     .animation-marble {
@@ -657,49 +628,6 @@
       }
     }
 
-    /* 당첨자 모달 */
-    .winner-modal {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0,0,0,0.9);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1002;
-      backdrop-filter: blur(15px);
-    }
-
-    .winner-modal.show {
-      display: flex !important;
-    }
-
-    .winner-content {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      padding: 40px;
-      border-radius: 20px;
-      text-align: center;
-      max-width: 90%;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    }
-
-    .winner-text {
-      font-size: 20px;
-      font-weight: bold;
-      margin-bottom: 20px;
-    }
-
-    .winner-name {
-      font-size: 32px;
-      font-weight: bold;
-      margin: 20px 0;
-      padding: 20px;
-      background: rgba(255,255,255,0.2);
-      border-radius: 15px;
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-    }
 
     @media (max-width: 480px) {
       .participant-grid {
@@ -717,16 +645,15 @@
       <span class="ball-count" id="ballCount">0</span>
       <span class="ball-label">개</span>
     </div>
+    <div class="prize-money">
+      <div class="prize-label">1등 당첨금</div>
+      <div class="prize-amount" id="prizeAmount">0원</div>
+    </div>
     <div class="user-info">
       <span id="userId">User123</span>
     </div>
   </div>
 
-  <!-- 순위 표시 패널 (추첨 중에만 표시) -->
-  <div id="rankingPanel" class="ranking-panel">
-    <div class="ranking-header">🏆 순위</div>
-    <div id="rankingList" class="ranking-list"></div>
-  </div>
 
 
   <!-- 하단 컨트롤 패널 -->
@@ -736,14 +663,14 @@
       <div class="btn-text">출석체크<br><small>+1 공</small></div>
     </button>
     
-    <button class="btn btn-primary" id="startBtn" onclick="startLottery()">
-      <div class="btn-icon">🎯</div>
-      <div class="btn-text">추첨 시작</div>
+    <button class="btn btn-ad" onclick="watchAd()">
+      <div class="btn-icon">⚪</div>
+      <div class="btn-text">+1 광고보기</div>
     </button>
     
-    <button class="btn btn-ad" onclick="watchAd()">
-      <div class="btn-icon">📺</div>
-      <div class="btn-text">광고보기<br><small>+1 공</small></div>
+    <button class="btn btn-lottery" id="startBtn" onclick="startLottery()">
+      <div class="btn-icon">🎯</div>
+      <div class="btn-text">추첨시작<br>(테스트)</div>
     </button>
   </div>
 
@@ -764,20 +691,12 @@
           <div class="ad-progress" id="adProgress"></div>
         </div>
       </div>
-      <button class="btn btn-secondary ad-skip-btn" id="adSkipBtn" onclick="skipAd()" disabled>
-        광고 건너뛰기 (15초)
+      <button class="btn btn-secondary ad-skip-btn" id="adSkipBtn" onclick="skipAd()">
+        광고 건너뛰기
       </button>
     </div>
   </div>
 
-  <!-- 당첨자 모달 -->
-  <div id="winnerModal" class="winner-modal">
-    <div class="winner-content">
-      <div class="winner-text">🎉 당첨자 발표 🎉</div>
-      <div class="winner-name" id="winnerName"></div>
-      <button class="btn btn-primary" onclick="closeWinnerModal()">확인</button>
-    </div>
-  </div>
 
   <!-- 기존 roulette 스크립트 -->
   <script type="module" src="./src/index.ts"></script>
@@ -786,9 +705,8 @@
     let ballCount = 0; // 기본 공 개수 (처음에는 0개)
     let userId = 'User123'; // 사용자 ID
     let roulette = null;
+    let totalAdsWatched = 0; // 전체 광고 시청 횟수
     let hasCheckedAttendance = false; // 출석체크 여부
-    let rankingData = []; // 순위 데이터
-    let isLotteryActive = false; // 추첨 진행 중인지 여부
 
     console.log('웹뷰 스크립트 시작');
 
@@ -813,6 +731,7 @@
         try {
           window.allMembersBalls = JSON.parse(membersData);
           console.log('전체 회원 공 데이터 수신:', window.allMembersBalls);
+          updatePrizeMoney(); // 참가자 수 변경시 상금 업데이트
         } catch (e) {
           console.error('회원 공 데이터 파싱 실패:', e);
         }
@@ -874,62 +793,25 @@
     // 공 개수 업데이트
     function updateBallDisplay() {
       document.getElementById('ballCount').textContent = ballCount;
+      updatePrizeMoney(); // 공 개수 변경시 상금도 업데이트
     }
 
-    // 순위 패널 표시/숨김
-    function showRankingPanel() {
-      document.getElementById('rankingPanel').classList.add('show');
-    }
-
-    function hideRankingPanel() {
-      document.getElementById('rankingPanel').classList.remove('show');
-      rankingData = [];
-      document.getElementById('rankingList').innerHTML = '';
-    }
-
-    // 순위 업데이트 (구슬이 떨어질 때마다 호출)
-    function updateRanking(marbleName) {
-      if (!isLotteryActive) return;
-      
-      // 사용자 ID 추출 (User123-1 -> User123)
-      const userName = marbleName.split('-')[0];
-      
-      // 이미 순위에 없으면 추가
-      if (!rankingData.find(item => item.name === userName)) {
-        const position = rankingData.length + 1;
-        rankingData.push({
-          position: position,
-          name: userName,
-          eliminated: true
+    // 상금 계산 및 업데이트 함수
+    function updatePrizeMoney() {
+      const participants = window.allMembersBalls ? window.allMembersBalls.length : 1;
+      // 현재 모든 참가자의 총 구슬 개수를 광고 시청 횟수로 계산
+      let totalBalls = 0;
+      if (window.allMembersBalls) {
+        window.allMembersBalls.forEach(member => {
+          totalBalls += member.ballCount || 0;
         });
-        
-        console.log(`순위 업데이트: ${position}위 - ${userName}`);
-        renderRanking();
+      } else {
+        totalBalls = ballCount;
       }
+      const prizeAmount = participants * totalBalls * 1000;
+      document.getElementById('prizeAmount').textContent = `${prizeAmount.toLocaleString()}원`;
     }
 
-    // 순위 화면에 렌더링
-    function renderRanking() {
-      const rankingList = document.getElementById('rankingList');
-      rankingList.innerHTML = '';
-      
-      rankingData.forEach((item, index) => {
-        const rankingItem = document.createElement('div');
-        rankingItem.className = `ranking-item ${index === 0 ? 'winner' : ''}`;
-        
-        let positionClass = '';
-        if (item.position === 1) positionClass = 'first';
-        else if (item.position === 2) positionClass = 'second';
-        else if (item.position === 3) positionClass = 'third';
-        
-        rankingItem.innerHTML = `
-          <div class="ranking-position ${positionClass}">${item.position}위</div>
-          <div class="ranking-name">${item.name}</div>
-        `;
-        
-        rankingList.appendChild(rankingItem);
-      });
-    }
 
     // 새 구슬 추가 애니메이션
     function addNewMarbleWithAnimation() {
@@ -1029,6 +911,15 @@
       if (hasCheckedAttendance) return;
       
       ballCount++;
+      
+      // window.allMembersBalls 배열에서 현재 사용자 데이터도 업데이트
+      if (window.allMembersBalls) {
+        const userIndex = window.allMembersBalls.findIndex(member => member.userId === userId);
+        if (userIndex !== -1) {
+          window.allMembersBalls[userIndex].ballCount = ballCount;
+        }
+      }
+      
       updateBallDisplay();
       hasCheckedAttendance = true;
       updateAttendanceButton();
@@ -1072,9 +963,10 @@
       // 프로그레스 바 리셋
       document.getElementById('adProgress').style.width = '0%';
       
-      // 건너뛰기 버튼 비활성화
+      // 건너뛰기 버튼은 처음부터 활성화
       const skipBtn = document.getElementById('adSkipBtn');
-      skipBtn.disabled = true;
+      skipBtn.disabled = false;
+      skipBtn.textContent = `광고 건너뛰기 (${adTimeLeft}초)`;
       
       // 1초마다 타이머 업데이트
       adTimer = setInterval(() => {
@@ -1090,10 +982,9 @@
           skipBtn.textContent = `광고 건너뛰기 (${adTimeLeft}초)`;
         } else {
           skipBtn.textContent = '광고 건너뛰기';
-          skipBtn.disabled = false;
         }
         
-        // 15초 완료시 자동으로 광고 완료
+        // 15초 완료시 자동으로 광고 완료 (구슬 부여)
         if (adTimeLeft <= 0) {
           completeAd(true);
         }
@@ -1124,6 +1015,16 @@
       if (earnBall) {
         // 구슬 1개 추가
         ballCount++;
+        totalAdsWatched++; // 광고 시청 횟수 증가
+        
+        // window.allMembersBalls 배열에서 현재 사용자 데이터도 업데이트
+        if (window.allMembersBalls) {
+          const userIndex = window.allMembersBalls.findIndex(member => member.userId === userId);
+          if (userIndex !== -1) {
+            window.allMembersBalls[userIndex].ballCount = ballCount;
+          }
+        }
+        
         updateBallDisplay();
         
         // 새 구슬 애니메이션 표시
@@ -1135,18 +1036,33 @@
         const adBtn = document.querySelector('.btn-ad');
         adBtn.innerHTML = `
           <div class="btn-icon">✅</div>
-          <div class="btn-text">광고완료<br><small>공 +1 획득!</small></div>
+          <div class="btn-text">공 +1 획득!</div>
         `;
         
         // 3초 후 원래 상태로 복구
         setTimeout(() => {
           adBtn.innerHTML = `
-            <div class="btn-icon">📺</div>
-            <div class="btn-text">광고보기<br><small>+1 공</small></div>
+            <div class="btn-icon">⚪</div>
+            <div class="btn-text">+1 광고보기</div>
           `;
         }, 3000);
       } else {
-        console.log('광고를 15초 전에 건너뛰어 구슬을 얻지 못함');
+        console.log('광고를 중간에 건너뛰어 구슬을 얻지 못함');
+        
+        // 광고보기 버튼에 건너뛰기 표시
+        const adBtn = document.querySelector('.btn-ad');
+        adBtn.innerHTML = `
+          <div class="btn-icon">⏭️</div>
+          <div class="btn-text">건너뛰기 - 구슬 없음</div>
+        `;
+        
+        // 3초 후 원래 상태로 복구
+        setTimeout(() => {
+          adBtn.innerHTML = `
+            <div class="btn-icon">⚪</div>
+            <div class="btn-text">+1 광고보기</div>
+          `;
+        }, 3000);
       }
     }
 
@@ -1156,30 +1072,22 @@
         console.log('Roulette 준비 완료');
         roulette = window.roullete;
         
-        // 당첨자 이벤트 리스너 등록
+        // 추첨 종료 이벤트 리스너 등록
         roulette.addEventListener('goal', (event) => {
           const winner = event.detail.winner;
-          console.log('당첨자:', winner);
+          console.log('최종 당첨자 (1위):', winner);
           
-          // 최종 당첨자도 순위에 추가 (1위)
-          updateRanking(winner);
+          // 추첨 시작 버튼 다시 활성화 (3초 후)
+          setTimeout(() => {
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = false;
+            startBtn.innerHTML = `
+              <div class="btn-icon">🎯</div>
+              <div class="btn-text">추첨시작<br>(테스트)</div>
+            `;
+          }, 3000);
           
-          // 추첨 종료
-          isLotteryActive = false;
-          
-          showWinner(winner);
-        });
-
-        // 메시지 이벤트 리스너 등록 (구슬 탈락 감지)
-        roulette.addEventListener('message', (event) => {
-          const message = event.detail;
-          console.log('Roulette message:', message);
-          
-          // 구슬 탈락 메시지를 순위에 반영
-          if (message && typeof message === 'string' && message.includes('eliminated')) {
-            const marbleName = message.split(' ')[0]; // 메시지에서 구슬 이름 추출
-            updateRanking(marbleName);
-          }
+          console.log('추첨 완료');
         });
         
         // 테스트 데이터가 없으면 즉시 로드
@@ -1200,6 +1108,9 @@
         setTimeout(() => {
           setupInitialMarbles();
         }, 1000);
+        
+        // 초기 상금 표시
+        updatePrizeMoney();
         
         // 초기 화면 설정 완료
         console.log('룰렛 화면 준비 완료');
@@ -1260,6 +1171,9 @@
       // 룰렛에 모든 구슬 설정
       roulette.setMarbles(allMarbles);
       
+      // 모든 구슬이 떨어질 때까지 기다리도록 설정 (마지막 구슬까지 표시)
+      window.options.winningRank = totalBalls - 1;
+      
       // 모든 회원의 구슬 개수를 0으로 초기화 (추첨에 사용됨)
       window.allMembersBalls.forEach(member => {
         member.ballCount = 0;
@@ -1275,10 +1189,6 @@
       
       console.log('추첨 시작: 모든 회원의 구슬 개수를 0으로 초기화');
       
-      // 추첨 상태 활성화 및 순위 패널 표시
-      isLotteryActive = true;
-      showRankingPanel();
-      
       // 추첨 시작 버튼 비활성화
       const startBtn = document.getElementById('startBtn');
       startBtn.disabled = true;
@@ -1293,35 +1203,21 @@
       }, 1000);
     };
 
-    // 당첨자 표시
-    function showWinner(winnerName) {
-      // 사용자 ID 부분만 추출 (User123-1 -> User123)
-      const cleanWinnerName = winnerName.split('-')[0];
-      document.getElementById('winnerName').textContent = `🎉 ${cleanWinnerName} 님 당첨! 🎉`;
-      document.getElementById('winnerModal').classList.add('show');
-      window.WebViewRoulette.notifyResult(cleanWinnerName);
+    // 룰렛 리셋 함수
+    function resetRoulette() {
+      if (roulette) {
+        roulette.reset();
+      }
     }
-
-    // 모달 닫기
-    window.closeWinnerModal = function() {
-      document.getElementById('winnerModal').classList.remove('show');
-      resetRoulette(); // 룰렛 리셋
-      
-      // 순위 패널 숨기기
-      hideRankingPanel();
-      
-      // 추첨 시작 버튼 다시 활성화
-      const startBtn = document.getElementById('startBtn');
-      startBtn.disabled = false;
-      startBtn.innerHTML = `
-        <div class="btn-icon">🎯</div>
-        <div class="btn-text">추첨 시작</div>
-      `;
-    };
 
     // 즉시 초기화 시작
     console.log('Roulette 대기 시작');
     waitForRoulette();
+    
+    // 캔버스 크기 업데이트를 위해 잠시 후 window resize 이벤트 발생시키기
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 500);
 
   </script>
 </body>
