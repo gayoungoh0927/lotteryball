@@ -19,8 +19,8 @@
   },
   "scripts": {
     "lint": "eslint --fix src/**/*.ts",
-    "dev": "parcel index.html --port 1235",
-    "build": "parcel build index.html --public-url /roulette/"
+    "dev": "parcel index.html webview.html --port 1235",
+    "build": "parcel build index.html webview.html --public-url /roulette/"
   },
   "dependencies": {
     "box2d-wasm": "^7.0.0"

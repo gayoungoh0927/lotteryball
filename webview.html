@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>웹뷰 룰렛 추첨</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+      overflow: hidden;
+    }
+
+    /* 캔버스는 기본적으로 숨김 */
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    canvas.show {
+      display: block !important;
+    }
+
+    /* 웹뷰 오버레이 */
+    .webview-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .webview-overlay.hidden {
+      display: none !important;
+    }
+
+    /* 로딩 화면 */
+    .loading-screen {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 60px;
+      height: 60px;
+      border: 6px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: #ff6b6b;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 참가자 화면 */
+    .participant-screen .header {
+      padding: 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+    }
+
+    .title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .content {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .participant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 15px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .participant-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 15px;
+      padding: 15px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .participant-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+    .participant-name {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .participant-number {
+      font-size: 11px;
+      opacity: 0.7;
+      background: rgba(255,255,255,0.2);
+      padding: 3px 8px;
+      border-radius: 12px;
+    }
+
+    .controls {
+      padding: 20px;
+      text-align: center;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn {
+      border: none;
+      color: white;
+      padding: 15px 35px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 0 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+      box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(45deg, #4ecdc4, #44a08d);
+      box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+    }
+
+    .btn:disabled {
+      background: #666;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* 룰렛 컨트롤 */
+    .roulette-controls {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1001;
+      display: none;
+    }
+
+    .roulette-controls.show {
+      display: block;
+    }
+
+    /* 당첨자 모달 */
+    .winner-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1002;
+      backdrop-filter: blur(15px);
+    }
+
+    .winner-modal.show {
+      display: flex !important;
+    }
+
+    .winner-content {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 90%;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .winner-text {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .winner-name {
+      font-size: 32px;
+      font-weight: bold;
+      margin: 20px 0;
+      padding: 20px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 15px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 480px) {
+      .participant-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 로딩 오버레이 -->
+  <div id="loadingOverlay" class="webview-overlay loading-screen">
+    <div class="spinner"></div>
+    <h2>Marble Roulette 준비 중...</h2>
+    <p>물리 엔진을 초기화하고 있습니다</p>
+  </div>
+
+  <!-- 참가자 오버레이 -->
+  <div id="participantOverlay" class="webview-overlay participant-screen hidden">
+    <div class="header">
+      <h1 class="title">🎯 추첨 참가자</h1>
+      <div id="participantCount">참가자를 기다리는 중...</div>
+    </div>
+    
+    <div class="content">
+      <div class="participant-grid" id="participantGrid">
+        <!-- 참가자 카드들 -->
+      </div>
+    </div>
+    
+    <div class="controls">
+      <button class="btn btn-primary" id="startBtn" onclick="startLottery()" disabled>
+        물리 엔진 추첨 시작
+      </button>
+    </div>
+  </div>
+
+  <!-- 룰렛 화면용 컨트롤 -->
+  <div id="rouletteControls" class="roulette-controls">
+    <button class="btn btn-secondary" onclick="goBack()">
+      뒤로가기
+    </button>
+  </div>
+
+  <!-- 당첨자 모달 -->
+  <div id="winnerModal" class="winner-modal">
+    <div class="winner-content">
+      <div class="winner-text">🎉 당첨자 발표 🎉</div>
+      <div class="winner-name" id="winnerName"></div>
+      <button class="btn btn-primary" onclick="closeWinnerModal()">확인</button>
+    </div>
+  </div>
+
+  <!-- 기존 roulette 스크립트 -->
+  <script type="module" src="./src/index.ts"></script>
+  
+  <script>
+    let participants = [];
+    let roulette = null;
+
+    console.log('웹뷰 스크립트 시작');
+
+    // 앱과의 통신을 위한 JavaScript Bridge
+    window.WebViewRoulette = {
+      setParticipants: function(participantData) {
+        try {
+          participants = JSON.parse(participantData);
+          console.log('참가자 데이터 수신:', participants);
+          showParticipants();
+        } catch (e) {
+          console.error('참가자 데이터 파싱 실패:', e);
+        }
+      },
+      
+      notifyResult: function(winner) {
+        // iOS WebKit
+        if (window.webkit?.messageHandlers?.lotteryResult) {
+          window.webkit.messageHandlers.lotteryResult.postMessage({
+            winner: winner,
+            participants: participants,
+            timestamp: new Date().toISOString()
+          });
+        }
+        
+        // Android
+        if (window.Android?.onLotteryResult) {
+          window.Android.onLotteryResult(JSON.stringify({
+            winner: winner,
+            participants: participants,
+            timestamp: new Date().toISOString()
+          }));
+        }
+      }
+    };
+
+    // Roulette 대기 및 초기화
+    function waitForRoulette() {
+      if (window.roullete && window.roullete.isReady) {
+        console.log('Roulette 준비 완료');
+        roulette = window.roullete;
+        
+        // 당첨자 이벤트 리스너 등록
+        roulette.addEventListener('goal', (event) => {
+          const winner = event.detail.winner;
+          console.log('당첨자:', winner);
+          showWinner(winner);
+        });
+        
+        // 참가자 화면으로 전환
+        showParticipantScreen();
+      } else {
+        console.log('Roulette 대기 중...');
+        setTimeout(waitForRoulette, 500);
+      }
+    }
+
+    // 참가자 화면 표시
+    function showParticipantScreen() {
+      document.getElementById('loadingOverlay').classList.add('hidden');
+      document.getElementById('participantOverlay').classList.remove('hidden');
+      document.getElementById('participantCount').textContent = '참가자 데이터를 기다리는 중...';
+    }
+
+    // 참가자 목록 표시
+    function showParticipants() {
+      const grid = document.getElementById('participantGrid');
+      grid.innerHTML = '';
+      
+      participants.forEach((participant, index) => {
+        const card = document.createElement('div');
+        card.className = 'participant-card';
+        card.innerHTML = `
+          <div class="participant-name">${participant.name || participant.toString()}</div>
+          <div class="participant-number">참가자 ${index + 1}</div>
+        `;
+        grid.appendChild(card);
+      });
+      
+      document.getElementById('participantCount').textContent = `총 ${participants.length}명의 참가자`;
+      document.getElementById('startBtn').disabled = false;
+    }
+
+    // 추첨 시작
+    window.startLottery = function() {
+      if (!roulette || participants.length === 0) return;
+      
+      console.log('물리 엔진 추첨 시작');
+      
+      // 오버레이 숨기고 캔버스 표시
+      document.getElementById('participantOverlay').classList.add('hidden');
+      document.querySelector('canvas').classList.add('show');
+      document.getElementById('rouletteControls').classList.add('show');
+      
+      // 참가자를 구슬로 변환
+      const marbleNames = participants.map(p => p.name || p.toString());
+      roulette.setMarbles(marbleNames);
+      
+      // 추첨 시작
+      setTimeout(() => {
+        roulette.start();
+      }, 1000);
+    };
+
+    // 뒤로가기
+    window.goBack = function() {
+      document.querySelector('canvas').classList.remove('show');
+      document.getElementById('rouletteControls').classList.remove('show');
+      document.getElementById('participantOverlay').classList.remove('hidden');
+      
+      // 룰렛 리셋
+      if (roulette) {
+        roulette.reset();
+      }
+    };
+
+    // 당첨자 표시
+    function showWinner(winnerName) {
+      document.getElementById('winnerName').textContent = winnerName;
+      document.getElementById('winnerModal').classList.add('show');
+      window.WebViewRoulette.notifyResult(winnerName);
+    }
+
+    // 모달 닫기
+    window.closeWinnerModal = function() {
+      document.getElementById('winnerModal').classList.remove('show');
+    };
+
+    // 초기화: 3초 후 roulette 체크 시작
+    setTimeout(() => {
+      console.log('Roulette 대기 시작');
+      waitForRoulette();
+    }, 3000);
+
+    // 테스트용 더미 데이터
+    if (window.location.search.includes('test')) {
+      setTimeout(() => {
+        console.log('테스트 참가자 데이터 로드');
+        const testParticipants = [
+          { name: '김철수' },
+          { name: '이영희' },
+          { name: '박민수' },
+          { name: '최지현' },
+          { name: '정우진' },
+          { name: '한소영' }
+        ];
+        window.WebViewRoulette.setParticipants(JSON.stringify(testParticipants));
+      }, 6000); // 로딩 + 초기화 완료 후
+    }
+  </script>
+</body>
+</html>
