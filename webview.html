@@ -453,6 +453,100 @@
       50% { transform: scale(1.1); opacity: 0.8; }
     }
 
+    /* 순위 표시 패널 */
+    .ranking-panel {
+      position: fixed;
+      top: 80px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 15px;
+      min-width: 200px;
+      max-width: 250px;
+      max-height: 400px;
+      overflow-y: auto;
+      z-index: 1003;
+      display: none;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .ranking-panel.show {
+      display: block;
+      animation: slideInRight 0.3s ease-out;
+    }
+
+    .ranking-header {
+      font-size: 16px;
+      font-weight: bold;
+      color: #FFD700;
+      text-align: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      font-size: 14px;
+      color: white;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .ranking-item.winner {
+      background: linear-gradient(45deg, rgba(255, 215, 0, 0.3), rgba(255, 165, 0, 0.3));
+      border: 1px solid #FFD700;
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .ranking-position {
+      font-weight: bold;
+      min-width: 25px;
+    }
+
+    .ranking-position.first { color: #FFD700; }
+    .ranking-position.second { color: #C0C0C0; }
+    .ranking-position.third { color: #CD7F32; }
+
+    .ranking-name {
+      flex: 1;
+      margin-left: 10px;
+      font-weight: 500;
+    }
+
+    @keyframes slideInRight {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
     /* 새 구슬 떨어지는 애니메이션 */
     .animation-marble {
       position: fixed;
@@ -464,8 +558,8 @@
     }
 
     .falling-ball {
-      width: 40px;
-      height: 40px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #ffffff, #4ecdc4, #2c9fb3);
       box-shadow: 0 4px 12px rgba(0,0,0,0.3), inset -2px -2px 6px rgba(0,0,0,0.2);
@@ -476,54 +570,76 @@
 
     .falling-ball.my-ball {
       background: radial-gradient(circle at 30% 30%, #ffffff, #ffd700, #ffb347);
-      box-shadow: 0 6px 20px rgba(255,215,0,0.5), inset -2px -2px 6px rgba(0,0,0,0.2);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.9), 
+                  0 0 60px rgba(255, 215, 0, 0.6),
+                  inset 0 8px 15px rgba(255,255,255,0.4);
+      border: 3px solid #FFD700;
+      animation: ballPulse 0.8s ease-in-out infinite alternate !important;
     }
 
     .ball-shine {
       position: absolute;
-      top: 8px;
-      left: 12px;
-      width: 12px;
-      height: 8px;
+      top: 12px;
+      left: 18px;
+      width: 18px;
+      height: 18px;
       background: radial-gradient(ellipse, rgba(255,255,255,0.8), transparent);
       border-radius: 50%;
       filter: blur(1px);
     }
 
     .falling-label {
-      font-size: 12px;
+      font-size: 16px;
       font-weight: 700;
-      color: white;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.8);
-      background: linear-gradient(45deg, rgba(255,215,0,0.8), rgba(255,165,0,0.6));
-      padding: 4px 8px;
-      border-radius: 10px;
-      backdrop-filter: blur(5px);
+      color: #FFD700;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.8);
+      padding: 6px 12px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
       white-space: nowrap;
-      animation: labelGlow 1s ease-in-out infinite alternate;
+      animation: labelGlow 0.6s ease-in-out infinite alternate;
+      border: 2px solid #FFD700;
     }
 
     .animation-marble.fall-animation {
-      animation: marbleFall 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+      animation: marbleFall 2.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
     }
 
+    @keyframes ballPulse {
+      0% { 
+        transform: scale(1); 
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.9), 
+                    0 0 60px rgba(255, 215, 0, 0.6),
+                    inset 0 8px 15px rgba(255,255,255,0.4);
+      }
+      100% { 
+        transform: scale(1.2); 
+        box-shadow: 0 0 40px rgba(255, 215, 0, 1), 
+                    0 0 80px rgba(255, 215, 0, 0.8),
+                    inset 0 10px 20px rgba(255,255,255,0.5);
+      }
+    }
+    
     @keyframes marbleFall {
       0% {
-        transform: translateX(-50%) translateY(-50px) scale(0.8);
+        transform: translateX(-50%) translateY(-80px) scale(0.3);
         opacity: 0;
       }
-      20% {
+      15% {
         opacity: 1;
+        transform: translateX(-50%) translateY(-20px) scale(0.8);
       }
-      70% {
-        transform: translateX(-50%) translateY(calc(50vh - 100px)) scale(1.1);
+      30% {
+        transform: translateX(-50%) translateY(20px) scale(1.1);
       }
       85% {
-        transform: translateX(-50%) translateY(calc(50vh - 80px)) scale(0.95);
+        transform: translateX(-50%) translateY(calc(50vh - 80px)) scale(1);
+        opacity: 1;
       }
       100% {
-        transform: translateX(-50%) translateY(calc(50vh - 90px)) scale(1);
-        opacity: 0.8;
+        transform: translateX(-50%) translateY(calc(50vh - 60px)) scale(0.9);
+        opacity: 0;
       }
     }
 
@@ -598,12 +714,18 @@
   <div id="topHeader" class="top-header">
     <div class="ball-counter">
       <div class="ball-icon">⚪</div>
-      <span class="ball-count" id="ballCount">5</span>
+      <span class="ball-count" id="ballCount">0</span>
       <span class="ball-label">개</span>
     </div>
     <div class="user-info">
       <span id="userId">User123</span>
     </div>
+  </div>
+
+  <!-- 순위 표시 패널 (추첨 중에만 표시) -->
+  <div id="rankingPanel" class="ranking-panel">
+    <div class="ranking-header">🏆 순위</div>
+    <div id="rankingList" class="ranking-list"></div>
   </div>
 
 
@@ -661,10 +783,12 @@
   <script type="module" src="./src/index.ts"></script>
   
   <script>
-    let ballCount = 5; // 기본 공 개수
+    let ballCount = 0; // 기본 공 개수 (처음에는 0개)
     let userId = 'User123'; // 사용자 ID
     let roulette = null;
     let hasCheckedAttendance = false; // 출석체크 여부
+    let rankingData = []; // 순위 데이터
+    let isLotteryActive = false; // 추첨 진행 중인지 여부
 
     console.log('웹뷰 스크립트 시작');
 
@@ -752,17 +876,80 @@
       document.getElementById('ballCount').textContent = ballCount;
     }
 
+    // 순위 패널 표시/숨김
+    function showRankingPanel() {
+      document.getElementById('rankingPanel').classList.add('show');
+    }
+
+    function hideRankingPanel() {
+      document.getElementById('rankingPanel').classList.remove('show');
+      rankingData = [];
+      document.getElementById('rankingList').innerHTML = '';
+    }
+
+    // 순위 업데이트 (구슬이 떨어질 때마다 호출)
+    function updateRanking(marbleName) {
+      if (!isLotteryActive) return;
+      
+      // 사용자 ID 추출 (User123-1 -> User123)
+      const userName = marbleName.split('-')[0];
+      
+      // 이미 순위에 없으면 추가
+      if (!rankingData.find(item => item.name === userName)) {
+        const position = rankingData.length + 1;
+        rankingData.push({
+          position: position,
+          name: userName,
+          eliminated: true
+        });
+        
+        console.log(`순위 업데이트: ${position}위 - ${userName}`);
+        renderRanking();
+      }
+    }
+
+    // 순위 화면에 렌더링
+    function renderRanking() {
+      const rankingList = document.getElementById('rankingList');
+      rankingList.innerHTML = '';
+      
+      rankingData.forEach((item, index) => {
+        const rankingItem = document.createElement('div');
+        rankingItem.className = `ranking-item ${index === 0 ? 'winner' : ''}`;
+        
+        let positionClass = '';
+        if (item.position === 1) positionClass = 'first';
+        else if (item.position === 2) positionClass = 'second';
+        else if (item.position === 3) positionClass = 'third';
+        
+        rankingItem.innerHTML = `
+          <div class="ranking-position ${positionClass}">${item.position}위</div>
+          <div class="ranking-name">${item.name}</div>
+        `;
+        
+        rankingList.appendChild(rankingItem);
+      });
+    }
+
     // 새 구슬 추가 애니메이션
     function addNewMarbleWithAnimation() {
       if (!roulette) return;
       
       console.log('새 구슬 추가 애니메이션 시작');
       
-      // 새로운 구슬 이름 생성 (현재 사용자 구슬)
-      const newMarbleName = `${userId}-${ballCount}`;
+      // allMembersBalls 데이터 업데이트 (구슬 개수 반영)
+      if (window.allMembersBalls) {
+        const userIndex = window.allMembersBalls.findIndex(member => member.userId === userId);
+        if (userIndex !== -1) {
+          window.allMembersBalls[userIndex].ballCount = ballCount;
+          console.log(`User123 구슬 개수 업데이트: ${ballCount}개`);
+        }
+      }
       
-      // 룰렛에 새 구슬 추가
-      roulette.addMarble(newMarbleName);
+      // 룰렛에 모든 구슬들을 다시 배치하여 화면에 표시
+      setTimeout(() => {
+        setupInitialMarbles();
+      }, 500);
       
       // 화면에 떨어지는 구슬 애니메이션 표시
       showFallingMarbleAnimation();
@@ -794,10 +981,10 @@
         animationBall.classList.add('fall-animation');
       }, 100);
       
-      // 애니메이션 완료 후 제거
+      // 애니메이션 완료 후 제거 (더 오래 표시)
       setTimeout(() => {
         animationBall.remove();
-      }, 2000);
+      }, 3000);
     }
 
     // 초기 구슬들을 룰렛에 미리 배치
@@ -851,6 +1038,21 @@
       
       window.WebViewRoulette.notifyAttendance();
       console.log('출석체크 완료, 공 +1');
+      
+      // 버튼에 완료 표시
+      const attendanceBtn = document.querySelector('.btn-attendance');
+      attendanceBtn.innerHTML = `
+        <div class="btn-icon">✅</div>
+        <div class="btn-text">출석완료<br><small>공 +1 획득!</small></div>
+      `;
+      
+      // 3초 후 최종 상태로 변경
+      setTimeout(() => {
+        attendanceBtn.innerHTML = `
+          <div class="btn-icon">📅</div>
+          <div class="btn-text">출석완료<br><small>내일 다시</small></div>
+        `;
+      }, 3000);
     };
 
     // 광고보기 (15초 광고 팝업)
@@ -958,14 +1160,33 @@
         roulette.addEventListener('goal', (event) => {
           const winner = event.detail.winner;
           console.log('당첨자:', winner);
+          
+          // 최종 당첨자도 순위에 추가 (1위)
+          updateRanking(winner);
+          
+          // 추첨 종료
+          isLotteryActive = false;
+          
           showWinner(winner);
+        });
+
+        // 메시지 이벤트 리스너 등록 (구슬 탈락 감지)
+        roulette.addEventListener('message', (event) => {
+          const message = event.detail;
+          console.log('Roulette message:', message);
+          
+          // 구슬 탈락 메시지를 순위에 반영
+          if (message && typeof message === 'string' && message.includes('eliminated')) {
+            const marbleName = message.split(' ')[0]; // 메시지에서 구슬 이름 추출
+            updateRanking(marbleName);
+          }
         });
         
         // 테스트 데이터가 없으면 즉시 로드
         if (!window.allMembersBalls) {
           console.log('초기 테스트용 회원 공 데이터 로드');
           const testMembersData = [
-            { userId: 'User123', ballCount: 5 },
+            { userId: 'User123', ballCount: 0 },
             { userId: '김철수', ballCount: 3 },
             { userId: '이영희', ballCount: 2 },
             { userId: '박민수', ballCount: 1 },
@@ -1039,6 +1260,25 @@
       // 룰렛에 모든 구슬 설정
       roulette.setMarbles(allMarbles);
       
+      // 모든 회원의 구슬 개수를 0으로 초기화 (추첨에 사용됨)
+      window.allMembersBalls.forEach(member => {
+        member.ballCount = 0;
+      });
+      
+      // 현재 사용자 구슬 개수도 0으로 초기화
+      ballCount = 0;
+      updateBallDisplay();
+      
+      // 출석체크 상태도 초기화 (다음 추첨을 위해)
+      hasCheckedAttendance = false;
+      updateAttendanceButton();
+      
+      console.log('추첨 시작: 모든 회원의 구슬 개수를 0으로 초기화');
+      
+      // 추첨 상태 활성화 및 순위 패널 표시
+      isLotteryActive = true;
+      showRankingPanel();
+      
       // 추첨 시작 버튼 비활성화
       const startBtn = document.getElementById('startBtn');
       startBtn.disabled = true;
@@ -1066,6 +1306,9 @@
     window.closeWinnerModal = function() {
       document.getElementById('winnerModal').classList.remove('show');
       resetRoulette(); // 룰렛 리셋
+      
+      // 순위 패널 숨기기
+      hideRankingPanel();
       
       // 추첨 시작 버튼 다시 활성화
       const startBtn = document.getElementById('startBtn');
