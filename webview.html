@@ -574,7 +574,7 @@
     }
 
     .animation-marble.fall-animation {
-      animation: marbleFall 2.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+      animation: marbleFall 3.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
     }
 
     @keyframes ballPulse {
@@ -604,12 +604,23 @@
       30% {
         transform: translateX(-50%) translateY(20px) scale(1.1);
       }
-      85% {
-        transform: translateX(-50%) translateY(calc(50vh - 80px)) scale(1);
+      60% {
+        transform: translateX(-50%) translateY(calc(50vh - 150px)) scale(1);
         opacity: 1;
       }
+      85% {
+        /* 구슬이 기존 구슬 더미에 합류하는 지점 */
+        transform: translateX(calc(-50% + var(--target-x, 0px))) translateY(calc(50vh - 100px + var(--target-y, 0px))) scale(0.8);
+        opacity: 1;
+      }
+      95% {
+        /* 살짝 튕기는 효과 */
+        transform: translateX(calc(-50% + var(--target-x, 0px))) translateY(calc(50vh - 110px + var(--target-y, 0px))) scale(0.9);
+        opacity: 0.8;
+      }
       100% {
-        transform: translateX(-50%) translateY(calc(50vh - 60px)) scale(0.9);
+        /* 완전히 기존 구슬 더미에 정착 */
+        transform: translateX(calc(-50% + var(--target-x, 0px))) translateY(calc(50vh - 105px + var(--target-y, 0px))) scale(0.7);
         opacity: 0;
       }
     }
@@ -839,6 +850,9 @@
 
     // 떨어지는 구슬 애니메이션
     function showFallingMarbleAnimation() {
+      // 기존 구슬 더미의 위치를 계산
+      const targetPosition = calculateMarbleStackPosition();
+      
       // 애니메이션 구슬 엘리먼트 생성
       const animationBall = document.createElement('div');
       animationBall.className = 'animation-marble';
@@ -847,6 +861,10 @@
       animationBall.style.left = '50%';
       animationBall.style.top = '80px';
       animationBall.style.transform = 'translateX(-50%)';
+      
+      // CSS 변수를 통해 목표 위치 설정
+      animationBall.style.setProperty('--target-x', `${targetPosition.x}px`);
+      animationBall.style.setProperty('--target-y', `${targetPosition.y}px`);
       
       // 골드 구슬 (내 구슬)
       animationBall.innerHTML = `
@@ -858,15 +876,45 @@
       
       document.body.appendChild(animationBall);
       
-      // 애니메이션 시작 (화면 중앙으로 떨어짐)
+      // 애니메이션 시작 (기존 구슬 더미로 떨어짐)
       setTimeout(() => {
         animationBall.classList.add('fall-animation');
       }, 100);
       
-      // 애니메이션 완료 후 제거 (더 오래 표시)
+      // 애니메이션 완료 후 제거 (새로운 애니메이션 시간에 맞춤)
       setTimeout(() => {
         animationBall.remove();
-      }, 3000);
+      }, 3500);
+    }
+    
+    // 기존 구슬 더미의 위치를 계산하는 함수
+    function calculateMarbleStackPosition() {
+      if (!roulette) {
+        // 룰렛이 준비되지 않았다면 화면 중앙 하단으로
+        return { x: 0, y: 20 };
+      }
+      
+      try {
+        // 캔버스에서 구슬 더미의 중심 위치를 추정
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return { x: 0, y: 20 };
+        
+        const canvasRect = canvas.getBoundingClientRect();
+        const canvasWidth = canvasRect.width;
+        
+        // 구슬 더미는 보통 화면 중앙 하단에 모여있음
+        // 약간의 랜덤 요소를 추가하여 자연스럽게 분산
+        const randomOffsetX = (Math.random() - 0.5) * 100; // -50px ~ +50px
+        const randomOffsetY = Math.random() * 30; // 0px ~ 30px
+        
+        return {
+          x: randomOffsetX,
+          y: 20 + randomOffsetY
+        };
+      } catch (error) {
+        console.log('구슬 더미 위치 계산 실패, 기본 위치 사용:', error);
+        return { x: 0, y: 20 };
+      }
     }
 
     // 초기 구슬들을 룰렛에 미리 배치
